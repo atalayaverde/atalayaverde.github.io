@@ -14,16 +14,17 @@
     <nav class="nav"><a class="brand" href="index.html"><i></i>Atalaya Verde</a><a class="btn-s" href="#alta">Probar 14 días gratis</a></nav>
     <div class="hero-grid">
       <div>
-        <h1>Licitaciones y ayudas para gestores de residuos y empresas forestales, cada mañana en tu correo.</h1>
-        <p class="lead">Vigilamos las fuentes oficiales, te mandamos solo lo que encaja con tu empresa y tu zona, y una IA te ayuda a leer el pliego: si puedes presentarte, qué códigos LER pide y qué plazos tiene.</p>
+        <h1>Recibe las licitaciones y ayudas que encajan con tu empresa</h1>
+        <p class="lead">Para empresas de residuos, forestales y medio ambiente. Elige tu zona y recibe por correo las novedades con presupuesto, plazo y enlace oficial.</p>
         <div class="cta"><a class="btn" href="#alta">Probar 14 días gratis</a><a class="btn btn-ghost" href="#ejemplo">Ver un correo de ejemplo</a></div>
         <ul class="ticks"><li>Sin tarjeta</li><li>Baja con un clic</li><li>Solo fuentes oficiales</li></ul>
       </div>
       <aside class="mini" aria-label="Ejemplo de alerta">
-        <div class="t"><span>Licitación · España · Incendios forestales</span><b>Encaje 45</b></div>
-        <h3>Sistema de simulación de escenarios de incendios forestales con realidad extendida</h3>
-        <div class="m">Consejería de Medio Ambiente y Energía de la Junta de Castilla y León · León · 156.843 €</div>
-        <span class="pill a">Cierra el 4 dic 2026</span>
+        <div class="t"><span>Licitación · España · Residuos</span><b>Encaje 100</b></div>
+        <h3>Servicio De Retirada Y Gestión De Residuos Peligrosos. Aeropuerto De Málaga-Costa Del Sol</h3>
+        <div class="m">Aena. Dirección del Aeropuerto de Málaga-Costa del Sol · Málaga, Andalucía · 44.700 €</div>
+        <span class="pill r">Ejemplo histórico · 9 nov 2026</span>
+        <div style="margin-top:10px;font-size:13px"><a href="ejemplos/muestra-residuos-and.html" style="color:#1d5c3f;font-weight:700">Ver el correo completo de residuos →</a></div>
       </aside>
     </div>
   </div>
@@ -62,7 +63,7 @@
 
 <section class="sample" id="ejemplo"><div class="wrap">
   <h2>Así llega a tu bandeja</h2>
-  <p class="sub">Dos correos reales de ejemplo, generados con datos de hoy: una empresa forestal en Castilla y León y una gestora de residuos en Andalucía.</p>
+  <p class="sub">Dos correos reales de ejemplo histórico: una empresa forestal en Castilla y León y una gestora de residuos en Andalucía.</p>
   <div class="shots">
     <div class="shot"><img src="img/muestra-forestal-cyl-mobile.png" alt="Correo de ejemplo para una empresa forestal en Castilla y León" loading="lazy"><div class="cap">Forestal · Castilla y León · <a href="ejemplos/muestra-forestal-cyl.html">ver completo</a></div></div>
     <div class="shot"><img src="img/muestra-residuos-and-mobile.png" alt="Correo de ejemplo para una gestora de residuos en Andalucía" loading="lazy"><div class="cap">Residuos · Andalucía · <a href="ejemplos/muestra-residuos-and.html">ver completo</a></div></div>
@@ -121,33 +122,33 @@
   <p class="sub">Te enviaremos un correo para confirmar tu dirección. Hasta entonces no recibirás nada.</p>
   <form class="formcard" id="form" novalidate>
     <fieldset>
-      <legend>1 · Tu correo</legend>
-      <div class="row two">
-        <div><label class="f" for="email">Correo electrónico *</label><input id="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="nombre@empresa.es"></div>
-        <div><label class="f" for="company">Empresa (opcional)</label><input id="company" type="text" autocomplete="organization" maxlength="120" placeholder="Para personalizar el resumen"></div>
-      </div>
+      <legend>Tu correo</legend>
+      <div><label class="f" for="email">Correo electrónico *</label><input id="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="nombre@empresa.es"></div>
     </fieldset>
     <fieldset>
-      <legend>2 · Sectores</legend><p class="hint">Elige uno o varios.</p>
+      <legend>Sectores</legend><p class="hint">Elige uno o varios.</p>
       <div class="chips" id="sectors"></div>
     </fieldset>
     <fieldset>
-      <legend>3 · Dónde trabajas</legend><p class="hint">Sin selección = toda España. Las convocatorias de ámbito estatal se incluyen siempre.</p>
+      <legend>Dónde trabajas</legend><p class="hint">Sin selección = toda España. Las convocatorias de ámbito estatal se incluyen siempre.</p>
       <div class="chips" id="ccaa"></div>
-      <details id="provBox" hidden><summary>Afinar por provincia (opcional)</summary><div class="chips" id="provs" style="margin-top:10px"></div></details>
-      <details><summary>También licitaciones de otros países de la UE (opcional)</summary><div class="chips" id="eu" style="margin-top:10px"></div></details>
     </fieldset>
-    <fieldset>
-      <legend>4 · Qué quieres recibir</legend>
-      <div class="chips" id="types"></div>
-      <div class="row two" style="margin-top:14px">
-        <div><label class="f" for="budget">Importe mínimo</label>
-          <select id="budget"><option value="0">Sin mínimo</option><option value="20000">Desde 20.000 €</option><option value="50000">Desde 50.000 €</option><option value="100000">Desde 100.000 €</option><option value="500000">Desde 500.000 €</option><option value="1000000">Desde 1.000.000 €</option></select></div>
-        <div><label class="f" for="freq">Frecuencia</label>
-          <select id="freq"><option value="daily">Cada día (laborables)</option><option value="weekly">Cada semana (lunes)</option></select></div>
+    <details id="altaOpcional" style="border:1px solid #cfc9b8;border-radius:12px;padding:14px;margin:16px 0">
+      <summary style="cursor:pointer;font-weight:700;font-size:15px;color:#1d5c3f">Afinar mi alerta (opcional)</summary>
+      <div style="margin-top:14px">
+        <div style="margin-bottom:14px"><label class="f" for="company">Empresa (opcional)</label><input id="company" type="text" autocomplete="organization" maxlength="120" placeholder="Para personalizar el resumen"></div>
+        <details id="provBox" hidden style="border:1px dashed #cfc9b8;border-radius:12px;padding:10px 14px;margin-bottom:14px"><summary style="cursor:pointer;font-weight:700;font-size:14px;color:#1d5c3f">Afinar por provincia (opcional)</summary><div class="chips" id="provs" style="margin-top:10px"></div></details>
+        <details style="border:1px dashed #cfc9b8;border-radius:12px;padding:10px 14px;margin-bottom:14px"><summary style="cursor:pointer;font-weight:700;font-size:14px;color:#1d5c3f">También licitaciones de otros países de la UE (opcional)</summary><div class="chips" id="eu" style="margin-top:10px"></div></details>
+        <div style="margin-bottom:14px"><label class="f" style="display:block;margin-bottom:6px">Qué quieres recibir</label><div class="chips" id="types"></div></div>
+        <div class="row two" style="margin-bottom:14px">
+          <div><label class="f" for="budget">Importe mínimo</label>
+            <select id="budget"><option value="0">Sin mínimo</option><option value="20000">Desde 20.000 €</option><option value="50000">Desde 50.000 €</option><option value="100000">Desde 100.000 €</option><option value="500000">Desde 500.000 €</option><option value="1000000">Desde 1.000.000 €</option></select></div>
+          <div><label class="f" for="freq">Frecuencia</label>
+            <select id="freq"><option value="daily">En días laborables</option><option value="weekly">Una vez por semana (lunes)</option></select></div>
+        </div>
+        <div class="chips"><label class="chip"><input type="checkbox" id="fire"><span>Añadir previsión de riesgo de incendio de mis provincias</span></label></div>
       </div>
-      <div class="chips" style="margin-top:14px"><label class="chip"><input type="checkbox" id="fire"><span>Añadir previsión de riesgo de incendio de mis provincias</span></label></div>
-    </fieldset>
+    </details>
 
     <div class="hp" aria-hidden="true"><label>No rellenes este campo <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
 
@@ -155,6 +156,7 @@
       <label><input type="checkbox" id="consent" required><span>Acepto recibir por correo electrónico el resumen de licitaciones y ayudas de Atalaya Verde y he leído la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. Puedo retirar mi consentimiento en cualquier momento con un clic.</span></label>
       <div class="l1"><b>Información básica sobre protección de datos.</b> <b>Responsable:</b> Rubén Pajón Arias (pajonarias@gmail.com). <b>Finalidad:</b> enviarte el resumen que has pedido y gestionar tu suscripción. <b>Legitimación:</b> tu consentimiento. <b>Destinatarios:</b> proveedores de alojamiento y envío de correo (encargados del tratamiento); no se ceden datos a terceros. <b>Derechos:</b> acceso, rectificación, supresión, oposición, limitación y portabilidad, y reclamar ante la AEPD. <b>Más información:</b> <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</div>
     </div>
+    <p style="font-size:13.5px;color:#5d6862;margin:0 0 12px">14 días gratis, sin tarjeta. La prueba empieza cuando confirmes el correo.</p>
     <button class="btn" type="submit" id="submit">Quiero mi prueba gratuita de 14 días</button>
     <div id="msg" role="status" aria-live="polite"></div>
   </form>
