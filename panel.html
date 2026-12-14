@@ -113,7 +113,7 @@
     <p class="hint" style="margin:10px 0 0">🔒 Pago seguro con Stripe. Puedes cancelar cuando quieras. Al pagar aceptas las <a href="condiciones.html">Condiciones de contratación</a>.</p>
   </section>
 
-  <details class="howto-box" id="howtoBox">
+  <details class="howto-box" id="howtoBox" hidden>
     <summary>❓ Cómo funciona (3 pasos)</summary>
     <ol class="howto-steps">
       <li><strong>Completa tu perfil de empresa.</strong> Baja hasta «Agentes IA», escribe tu facturación anual, tus certificados y clasificaciones (también los distintivos de tu flota, si los tienes) y tus códigos LER autorizados. Pulsa <em>Guardar perfil</em>. Solo hace falta una vez.</li>
@@ -199,7 +199,8 @@
   <p id="statusMsg" class="note"></p>
   <div id="oppList" class="opp-grid"></div>
 
-  <details class="settings-box" style="margin-top:24px" id="aiAgentsBox" open>
+  <p id="aiPaidNote" class="hint" hidden>El análisis de pliegos con IA solo está disponible con una suscripción de pago activa. La prueba incluye el radar y los avisos.</p>
+  <details class="settings-box" style="margin-top:24px" id="aiAgentsBox" hidden>
     <summary>Agentes IA · Análisis de pliegos (Gemini)</summary>
     <p class="note" style="margin:10px 0">
       ⚠️ <strong>Aviso IA:</strong> Resultado generado por IA (Gemini). Orientativo, no es asesoramiento legal; verifica el pliego. No pegues datos personales innecesarios del expediente.
@@ -237,7 +238,6 @@
       <button class="btn-sm ai-run" data-action="competitor_intel" type="button">Competencia</button>
       <button class="btn-sm ai-run" data-action="environmental_ler" type="button">Detectar códigos LER</button>
     </div>
-    <p id="aiTrialLeft" class="ai-trial-left" hidden aria-live="polite"></p>
     <div id="aiResultBox" class="ai-out" hidden aria-live="polite"></div>
   </details>
 
@@ -300,6 +300,19 @@
     });
   }
 
+  var aiAvailable = false;
+  function showAiAccess(sub) {
+    var plan = String(sub && sub.plan || '').trim().toLowerCase();
+    var billing = String(sub && sub.billing_status || '').trim().toLowerCase();
+    var wasAvailable = aiAvailable;
+    aiAvailable = (plan === 'pro' || plan === 'equipo') && billing === 'active';
+    document.getElementById('aiAgentsBox').hidden = !aiAvailable;
+    document.getElementById('howtoBox').hidden = !aiAvailable;
+    document.getElementById('aiPaidNote').hidden = aiAvailable || !sub;
+    if (!aiAvailable) writeStoredAiToken('');
+    else if (!wasAvailable && !readStoredAiToken()) aiTokenReady = issueAiTokenFromSession();
+  }
+
   var PLAN_LABEL = { trial: 'Prueba gratis', pro: 'Pro', equipo: 'Equipo' };
 
   // Botones de pago Stripe: solo si PAYMENTS_ENABLED, plan de prueba y Payment Link en config.js.
@@ -342,39 +355,10 @@
     var show = any && (plan === 'trial' || plan === '');
     if (box) box.hidden = !show;
     if (upgradeEl) upgradeEl.hidden = !show;
-    var leftEl = document.getElementById('aiTrialLeft');
-    if (leftEl && (plan === 'trial' || plan === '') && !leftEl.textContent) {
-      leftEl.textContent = 'La prueba gratis incluye ' + TRIAL_AI_CAP + ' análisis con IA.';
-      leftEl.hidden = false;
-    }
   }
 
-  // Tope de la prueba gratis: 10 análisis con IA en total (lo controla el servidor).
-  var TRIAL_AI_CAP = 10;
-  function updateTrialLeft(trial) {
-    var leftEl = document.getElementById('aiTrialLeft');
-    if (!leftEl || !trial || typeof trial !== 'object') return;
-    var cap = Math.max(0, parseInt(trial.cap, 10) || TRIAL_AI_CAP);
-    var left = Math.max(0, Math.min(cap, parseInt(trial.remaining, 10) || 0));
-    leftEl.textContent = left > 0
-      ? 'Te quedan ' + left + ' de ' + cap + ' análisis de prueba.'
-      : 'Has usado los ' + cap + ' análisis de la prueba gratis.';
-    leftEl.hidden = false;
-  }
-
-  function trialLimitHtml() {
-    var box = document.getElementById('planesPago');
-    var canPay = box && !box.hidden;
-    var payOn = cfg.PAYMENTS_ENABLED === true;
-    if (!payOn) {
-      return '<div class="ai-limit-box"><p><strong>Has usado los ' + TRIAL_AI_CAP + ' análisis de la prueba gratis.</strong> Si quieres seguir, solicita tu suscripción. Rubén la activará a mano.</p>' +
-        '<a class="btn-sm primary" href="#solicitarSuscripcion">Solicitar suscripción</a></div>';
-    }
-    return '<div class="ai-limit-box"><p><strong>Has usado los ' + TRIAL_AI_CAP + ' análisis de la prueba gratis.</strong> Pasa a un plan de pago para seguir.</p>' +
-      (canPay
-        ? '<a class="btn-sm primary" href="#planesPago" id="aiGoPlans">Ver planes de pago ↑</a>'
-        : '<p style="margin:0">Escríbenos desde el buzón de ideas si quieres seguir probándolo.</p>') +
-      '</div>';
+  function paidRequiredHtml() {
+    return '<p>El análisis con IA requiere una suscripción de pago activa.</p>';
   }
 
   function headerLabel(sub) {
@@ -441,7 +425,7 @@
           '</select>' +
           '<input class="note-input" type="text" placeholder="Nota interna..." value="' + esc(m.internal_note || '') + '" data-note-for="' + esc(m.item_key) + '">' +
           '<button class="btn-sm" data-save-note="' + esc(m.item_key) + '" type="button">Guardar nota</button>' +
-          '<button class="btn-sm" data-ai-key="' + esc(m.item_key) + '" type="button">Analizar con IA</button>' +
+          (aiAvailable ? '<button class="btn-sm" data-ai-key="' + esc(m.item_key) + '" type="button">Analizar con IA</button>' : '') +
         '</div></article>';
     }).join('');
   }
@@ -472,6 +456,7 @@
           badgeEl.textContent = 'Enlace caducado';
           statusEl.textContent = 'Este enlace ha caducado, usa el del último correo.';
           allMatches = [];
+          showAiAccess(null);
           renderList();
           return;
         }
@@ -481,6 +466,7 @@
         document.getElementById('urgentWebhook').value = data.subscriber.urgent_webhook_url || '';
 
         setupPayButtons(data.subscriber);
+        showAiAccess(data.subscriber);
         allMatches = data.matches || [];
         renderList();
         loadTeam();
@@ -619,8 +605,6 @@
     writeStoredAiToken(urlAiToken);
   } else if (readStoredAiToken()) {
     writeStoredAiToken(readStoredAiToken());
-  } else if (token) {
-    aiTokenReady = issueAiTokenFromSession();
   }
   var aiItemKey = null;
   var MIN_TENDER_CHARS = 80;
@@ -628,7 +612,7 @@
   // Carga el texto del pliego guardado por el motor (sesión del panel t=, no el token de baja).
   listEl.addEventListener('click', function (ev) {
     var btn = ev.target.closest('button[data-ai-key]');
-    if (!btn) return;
+    if (!btn || !aiAvailable) return;
     aiItemKey = btn.getAttribute('data-ai-key');
     var textEl = document.getElementById('aiTenderText');
     var outEl = document.getElementById('aiResultBox');
@@ -699,7 +683,7 @@
         daily_ai_limit_reached: 'Has llegado al límite diario de 15 análisis. Vuelve mañana.'
       };
       var code = payload && payload.error;
-      if (code === 'trial_ai_limit_reached') return trialLimitHtml();
+      if (code === 'paid_plan_required' || code === 'trial_ai_limit_reached') return paidRequiredHtml();
       var err = (code && Object.prototype.hasOwnProperty.call(AI_ERRORS, code))
         ? AI_ERRORS[code]
         : 'No se pudo completar el análisis. Inténtalo de nuevo en unos minutos.';
@@ -840,6 +824,7 @@
   var lastDraftMarkdown = '';
 
   function callAiAgent(action) {
+    if (!aiAvailable) return;
     var outEl = document.getElementById('aiResultBox');
     var runBtns = document.querySelectorAll('button.ai-run');
     var text = document.getElementById('aiTenderText').value.trim();
@@ -862,7 +847,11 @@
       })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          if (data && data.trial) updateTrialLeft(data.trial);
+          if (data && data.error === 'paid_plan_required') {
+            showAiAccess({ plan: 'trial', billing_status: 'trialing' });
+            renderList();
+            return;
+          }
           setAiBox(renderAiResult(action, data));
         })
         .catch(function (e) { setAiBox('<p>Error llamando al agente IA: ' + esc(e.message) + '</p>'); })
@@ -930,6 +919,7 @@
 
   function fillExample(ev) {
     if (ev) ev.preventDefault();
+    if (!aiAvailable) return;
     var textEl = document.getElementById('aiTenderText');
     var box = document.getElementById('aiAgentsBox');
     if (box) box.open = true;
