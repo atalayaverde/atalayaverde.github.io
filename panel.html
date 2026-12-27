@@ -8,6 +8,10 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css?v=20261119p">
 <style>
+  .start-card{border:1px solid #bfd8c8;background:#f1f8f3;border-radius:16px;padding:20px;margin:18px 0 22px;color:#12392d}
+  .start-card h2{margin:0 0 8px;font-size:21px}.start-card p{margin:7px 0;line-height:1.55}.start-card ol{margin:12px 0;padding-left:22px;line-height:1.5}.start-card li{margin:7px 0}
+  .start-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.start-actions .btn-sm{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;box-sizing:border-box;font-size:14px}
+  .start-card [hidden],#radarEmpty[hidden]{display:none}.radar-empty{background:#fff;border:1px solid #d5cfbe;border-radius:12px;padding:16px 18px;margin:10px 0 20px;line-height:1.5}.radar-empty h2{margin:0 0 8px;font-size:18px;color:#12392d}.radar-empty p{margin:4px 0 12px}.radar-empty .btn-sm{min-height:44px}
   .panel-wrap{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0 22px}
   .kpi{background:#fff;border:1px solid #e1dccd;border-radius:12px;padding:14px 16px}
@@ -75,6 +79,7 @@
     .ai-out table.ai-cards td.ai-chip-cell{order:-1;padding-bottom:6px}
     .ai-out table.ai-cards td:empty{display:none}
   }
+  @media(max-width:600px){.start-actions>*{width:100%}.start-card{padding:16px}.controls{gap:12px}.search-box{width:100%}.search-box input{width:100%;min-height:44px}.search-box select,.search-box button,.pill-btn{min-height:44px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{padding:10px}}
 </style>
 </head>
 <body>
@@ -93,24 +98,16 @@
 <main class="panel-wrap">
   <h1>Radar de oportunidades</h1>
   <p class="sub">Las licitaciones y ayudas que encajan con tu perfil, con resumen clave, gestión de estado y equipo.</p>
-
-  <section class="howto-box" id="solicitarSuscripcion" hidden style="padding:16px 18px">
-    <strong>¿Quieres seguir con Atalaya?</strong>
-    <p class="hint" style="margin:6px 0 10px">Si tu prueba termina o ya la usaste, puedes solicitar tu suscripción. Rubén la activará a mano. No hay pago ahora mismo.</p>
-    <button type="button" class="btn-sm primary" id="btnSolicitarSuscripcion">Solicitar suscripción</button>
-    <p id="solicitarMsg" class="hint" style="margin:10px 0 0" aria-live="polite"></p>
-  </section>
-
-  <section class="howto-box" id="planesPago" hidden style="padding:16px 18px">
-    <strong>¿Te convence Atalaya? Pasa a un plan de pago</strong>
-    <p class="hint" style="margin:6px 0 10px">Tu prueba gratis sigue activa hasta que termine. Al pagar, tu plan se activa solo en esta misma cuenta.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <a class="btn-pay" data-pay="pro" href="#">Profesional · 19 €/mes</a>
-      <a class="btn-pay alt" data-pay="pro_anual" href="#">Profesional · 190 €/año</a>
-      <a class="btn-pay" data-pay="equipo" href="#">Equipo · 39 €/mes</a>
-      <a class="btn-pay alt" data-pay="equipo_anual" href="#">Equipo · 390 €/año</a>
-    </div>
-    <p class="hint" style="margin:10px 0 0">🔒 Pago seguro con Stripe. Puedes cancelar cuando quieras. Al pagar aceptas las <a href="condiciones.html">Condiciones de contratación</a>.</p>
+  <section id="radarStart" class="start-card" aria-labelledby="radarStartTitle" hidden>
+    <h2 id="radarStartTitle">Empieza aquí: tu radar personalizado</h2>
+    <p id="radarTrialNote" hidden><strong>Estás en el plan de prueba gratuita.</strong> Incluye el radar y los avisos por correo, sin tarjeta ni IA.</p>
+    <p>Ya elegiste tus sectores y zona al darte de alta. No necesitas escribir nada para que el radar busque coincidencias.</p>
+    <ol><li><strong>Revisa las oportunidades.</strong> Usa «Todas» para ver lo que el radar ha encontrado para tu perfil.</li>
+      <li><strong>Abre la ficha oficial.</strong> Comprueba el plazo, presupuesto y condiciones antes de decidir.</li>
+      <li><strong>Guarda lo que te interesa.</strong> Cambia su estado a «Guardada» o «En estudio» y vuelve cuando quieras.</li></ol>
+    <p>El buscador y los filtros solo ordenan o limitan las oportunidades disponibles en tu panel; no son una búsqueda nueva en Internet.</p>
+    <div class="start-actions"><button class="btn-sm primary" id="radarStartBtn" type="button">Ver mis oportunidades</button>
+      <a class="btn-sm" href="#radarPreferences" id="radarPrefLink">Ajustar mis palabras clave</a></div>
   </section>
 
   <details class="howto-box" id="howtoBox" hidden>
@@ -145,8 +142,34 @@
     <div class="kpi"><b id="kpiBudget">0 €</b><span>Presupuesto visible</span></div>
   </section>
 
-  <details class="settings-box">
-    <summary>Ajustes de filtrado fino, alertas urgentes y equipo (hasta 5 destinatarios)</summary>
+  <div class="controls" id="radarResults">
+    <div class="toolbar" role="group" aria-label="Filtrar por estado">
+      <button class="pill-btn active" data-status="">Todas</button>
+      <button class="pill-btn" data-status="new">Nuevas</button>
+      <button class="pill-btn" data-status="saved">Guardadas</button>
+      <button class="pill-btn" data-status="studying">En estudio</button>
+      <button class="pill-btn" data-status="preparing">Preparando</button>
+      <button class="pill-btn" data-status="submitted">Presentada</button>
+      <button class="pill-btn" data-status="discarded">Descartadas</button>
+    </div>
+    <div class="search-box">
+      <select id="kindFilter" aria-label="Tipo de convocatoria">
+        <option value="">Todas las fuentes</option>
+        <option value="licitacion_es">Licitaciones España</option>
+        <option value="licitacion_ue">Licitaciones UE</option>
+        <option value="ayuda_es">Ayudas España</option>
+        <option value="fondo_ue">Fondos UE</option>
+      </select>
+      <input id="searchInput" type="search" placeholder="Buscar organismo, título, zona...">
+      <button class="btn-sm primary" id="exportCsvBtn" type="button">Exportar CSV</button>
+    </div>
+  </div>
+
+  <p id="statusMsg" class="note" role="status" aria-live="polite"></p>
+  <section id="radarEmpty" class="radar-empty" hidden aria-labelledby="radarEmptyTitle"><h2 id="radarEmptyTitle"></h2><p id="radarEmptyText"></p><button id="radarResetBtn" class="btn-sm primary" type="button" hidden>Ver todas las oportunidades</button><button id="radarRetryBtn" class="btn-sm" type="button" hidden>Volver a cargar</button></section>
+  <div id="oppList" class="opp-grid"></div>
+  <details class="settings-box" id="radarPreferences">
+    <summary>Ajustes opcionales: palabras clave y equipo</summary>
     <div class="settings-grid">
       <div>
         <label><strong>Palabras clave obligatorias</strong> (separadas por coma)
@@ -173,31 +196,26 @@
     </div>
   </details>
 
-  <div class="controls">
-    <div class="toolbar" role="group" aria-label="Filtrar por estado">
-      <button class="pill-btn active" data-status="">Todas</button>
-      <button class="pill-btn" data-status="new">Nuevas</button>
-      <button class="pill-btn" data-status="saved">Guardadas</button>
-      <button class="pill-btn" data-status="studying">En estudio</button>
-      <button class="pill-btn" data-status="preparing">Preparando</button>
-      <button class="pill-btn" data-status="submitted">Presentada</button>
-      <button class="pill-btn" data-status="discarded">Descartadas</button>
-    </div>
-    <div class="search-box">
-      <select id="kindFilter" aria-label="Tipo de convocatoria">
-        <option value="">Todas las fuentes</option>
-        <option value="licitacion_es">Licitaciones España</option>
-        <option value="licitacion_ue">Licitaciones UE</option>
-        <option value="ayuda_es">Ayudas España</option>
-        <option value="fondo_ue">Fondos UE</option>
-      </select>
-      <input id="searchInput" type="search" placeholder="Buscar organismo, título, zona...">
-      <button class="btn-sm primary" id="exportCsvBtn" type="button">Exportar CSV</button>
-    </div>
-  </div>
+  <section class="howto-box" id="solicitarSuscripcion" hidden style="padding:16px 18px">
+    <strong>¿Quieres seguir con Atalaya?</strong>
+    <p class="hint" style="margin:6px 0 10px">Si tu prueba termina o ya la usaste, puedes solicitar tu suscripción. Rubén la activará a mano. No hay pago ahora mismo.</p>
+    <button type="button" class="btn-sm primary" id="btnSolicitarSuscripcion">Solicitar suscripción</button>
+    <p id="solicitarMsg" class="hint" style="margin:10px 0 0" aria-live="polite"></p>
+  </section>
 
-  <p id="statusMsg" class="note"></p>
-  <div id="oppList" class="opp-grid"></div>
+  <section class="howto-box" id="planesPago" hidden style="padding:16px 18px">
+    <strong>¿Te convence Atalaya? Pasa a un plan de pago</strong>
+    <p class="hint" style="margin:6px 0 10px">Tu prueba gratis sigue activa hasta que termine. Al pagar, tu plan se activa solo en esta misma cuenta.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <a class="btn-pay" data-pay="pro" href="#">Profesional · 19 €/mes</a>
+      <a class="btn-pay alt" data-pay="pro_anual" href="#">Profesional · 190 €/año</a>
+      <a class="btn-pay" data-pay="equipo" href="#">Equipo · 39 €/mes</a>
+      <a class="btn-pay alt" data-pay="equipo_anual" href="#">Equipo · 390 €/año</a>
+    </div>
+    <p class="hint" style="margin:10px 0 0">🔒 Pago seguro con Stripe. Puedes cancelar cuando quieras. Al pagar aceptas las <a href="condiciones.html">Condiciones de contratación</a>.</p>
+  </section>
+
+
 
   <p id="aiPaidNote" class="hint" hidden>El análisis de pliegos con IA solo está disponible con una suscripción de pago activa. La prueba incluye el radar y los avisos.</p>
   <details class="settings-box" style="margin-top:24px" id="aiAgentsBox" hidden>
@@ -272,6 +290,8 @@
   var kindEl = document.getElementById('kindFilter');
   var activeFilter = '';
   var allMatches = [];
+  var radarState = 'loading';
+  var radarLoadId = 0;
   var KIND_LABEL = {
     licitacion_es: 'Licitación · España',
     licitacion_ue: 'Licitación · UE',
@@ -386,8 +406,37 @@
     });
   }
 
+  function updateRadarEmpty(items) {
+    var empty = document.getElementById('radarEmpty');
+    var title = document.getElementById('radarEmptyTitle');
+    var message = document.getElementById('radarEmptyText');
+    var reset = document.getElementById('radarResetBtn');
+    var retry = document.getElementById('radarRetryBtn');
+    reset.hidden = true; retry.hidden = true; empty.hidden = false;
+    if (radarState === 'loading') { empty.hidden = true; statusEl.textContent = 'Cargando oportunidades…'; return; }
+    if (radarState === 'no-link' || radarState === 'expired') {
+      title.textContent = 'Necesitas tu enlace personal';
+      message.textContent = 'Abre el panel desde el último correo de Atalaya Verde. Si ya no es válido, solicita ayuda en pajonarias@gmail.com.';
+      statusEl.textContent = 'Acceso pendiente.'; return;
+    }
+    if (radarState === 'error') {
+      title.textContent = 'No se ha podido cargar el radar';
+      message.textContent = 'No podemos comprobar las oportunidades en este momento. No significa que no haya ofertas. Vuelve a cargar.';
+      retry.hidden = false; statusEl.textContent = 'Error de carga.'; return;
+    }
+    if (items.length) { empty.hidden = true; statusEl.textContent = 'Mostrando ' + items.length + ' oportunidades.'; return; }
+    if (activeFilter || kindEl.value || searchEl.value.trim()) {
+      title.textContent = 'No hay resultados con estos filtros';
+      message.textContent = 'Quita los filtros para consultar toda tu lista. La búsqueda solo actúa sobre las coincidencias ya disponibles.';
+      reset.hidden = false; statusEl.textContent = 'Sin resultados con el filtro actual.'; return;
+    }
+    title.textContent = 'Aún no hay oportunidades en tu radar';
+    message.textContent = 'Tu panel está conectado, pero todavía no tiene coincidencias asignadas. Esto no confirma que no existan licitaciones. Las oportunidades se incorporan al procesar las alertas; si no llegan en el plazo habitual, contacta con soporte.';
+    retry.hidden = false; statusEl.textContent = 'Sin coincidencias disponibles por ahora.';
+  }
+
   function renderList() {
-    var items = getVisible();
+    var items = radarState === 'ready' ? getVisible() : [];
     var urgentCount = items.filter(function (m) { return m.days_left !== null && m.days_left <= 7; }).length;
     var activeCrm = allMatches.filter(function (m) { return ['saved', 'studying', 'preparing', 'submitted'].indexOf(m.user_status) >= 0; }).length;
     var budgetSum = items.reduce(function (acc, m) { return acc + (m.currency === 'EUR' && m.budget ? m.budget : 0); }, 0);
@@ -399,7 +448,7 @@
       ? (budgetSum / 1e6).toFixed(1).replace('.', ',') + ' M€'
       : Math.round(budgetSum).toLocaleString('es-ES') + ' €';
 
-    statusEl.textContent = items.length ? ('Mostrando ' + items.length + ' oportunidades.') : 'No hay oportunidades en esta vista.';
+    updateRadarEmpty(items);
     listEl.innerHTML = items.map(function (m) {
       var dl = m.deadline ? new Date(m.deadline).toLocaleDateString('es-ES') : 'No indicado';
       var sum = m.summary_json || {};
@@ -444,15 +493,19 @@
   }
 
   function loadMatches() {
+    var currentLoad = ++radarLoadId;
     if (!token) {
       badgeEl.textContent = 'Enlace sin token';
-      statusEl.textContent = 'Abre este panel desde el enlace personalizado de tu correo diario.';
+      radarState = 'no-link'; renderList();
       return;
     }
-    statusEl.textContent = 'Cargando oportunidades...';
+    radarState = 'loading'; renderList();
     rpc('portal_list_matches', { p_token: token, p_status: activeFilter || null })
       .then(function (data) {
+        if (currentLoad !== radarLoadId) return;
         if (!data || !data.ok) {
+          radarState = 'expired';
+          document.getElementById('radarStart').hidden = true;
           badgeEl.textContent = 'Enlace caducado';
           statusEl.textContent = 'Este enlace ha caducado, usa el del último correo.';
           allMatches = [];
@@ -468,11 +521,15 @@
         setupPayButtons(data.subscriber);
         showAiAccess(data.subscriber);
         allMatches = data.matches || [];
+        radarState = 'ready';
+        document.getElementById('radarStart').hidden = false;
+        document.getElementById('radarTrialNote').hidden = String(data.subscriber.plan || '').toLowerCase() !== 'trial';
         renderList();
         loadTeam();
       })
-      .catch(function (err) {
-        statusEl.textContent = 'Error cargando el panel: ' + err.message;
+      .catch(function () {
+        if (currentLoad !== radarLoadId) return;
+        radarState = 'error'; allMatches = []; renderList();
       });
   }
 
@@ -485,6 +542,15 @@
     });
   });
 
+  function resetRadarFilters() {
+    activeFilter = ''; kindEl.value = ''; searchEl.value = '';
+    document.querySelectorAll('.pill-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-status') === ''); });
+    loadMatches();
+  }
+  document.getElementById('radarResetBtn').addEventListener('click', resetRadarFilters);
+  document.getElementById('radarRetryBtn').addEventListener('click', loadMatches);
+  document.getElementById('radarStartBtn').addEventListener('click', function () { resetRadarFilters(); var el = document.getElementById('radarResults'); if (el.scrollIntoView) el.scrollIntoView({block:'start', behavior:'smooth'}); });
+  document.getElementById('radarPrefLink').addEventListener('click', function () { document.getElementById('radarPreferences').open = true; });
   searchEl.addEventListener('input', renderList);
   kindEl.addEventListener('change', renderList);
 
